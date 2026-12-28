@@ -1,0 +1,44 @@
+Return-Path: <bounce-9482@mail-auth-reset.net>
+Delivered-To: employee.finance@example-corp.com
+Received: from mx1.example-corp.com (mx1.example-corp.com [10.10.5.12])
+	by mailstore.example-corp.com with ESMTP id k94J21008421
+	for <employee.finance@example-corp.com>; Wed, 23 Dec 2026 09:14:25 +0000 (UTC)
+Received: from relay-out04.mail-auth-reset.net (unknown [185.220.101.34])
+	by mx1.example-corp.com with ESMTP id j83H19004112
+	for <employee.finance@example-corp.com>; Wed, 23 Dec 2026 09:14:22 +0000 (UTC)
+Authentication-Results: mx1.example-corp.com;
+	spf=fail (mx1.example-corp.com: domain of security-alerts@example-corp.com does not designate 185.220.101.34 as permitted sender) smtp.mailfrom=bounce-9482@mail-auth-reset.net;
+	dkim=none (message not signed);
+	dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=example-corp.com
+From: "IT Security Helpdesk" <security-alerts@example-corp.com>
+Reply-To: "Helpdesk Recovery Team" <helpdesk-recovery@mail-auth-reset.net>
+To: <employee.finance@example-corp.com>
+Subject: [URGENT] Mandatory Corporate MFA Re-Verification Required Within 2 Hours
+Date: Wed, 23 Dec 2026 09:14:20 +0000
+Message-ID: <20261223091420.9482.sec@mail-auth-reset.net>
+X-Originating-IP: [185.220.101.34]
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_84920_192837465"
+
+------=_Part_84920_192837465
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+<html>
+<body>
+<p>Dear Finance Team Member,</p>
+<p>Our security gateway detected an unauthorized login attempt on your corporate VPN account from an unrecognized device. To prevent automatic account suspension in <strong>2 hours</strong>, you must re-verify your Multi-Factor Authentication (MFA) token immediately.</p>
+<p>Complete verification here: <a href="http://login-verify.mail-auth-reset.net/sso-update?uid=fin04">https://sso.example-corp.com/mfa-verify</a></p>
+<p>If your browser blocks the portal, run the attached offline security certificate updater (<strong>MFA_Cert_Updater.exe</strong>) and reply to this message with your confirmation code.</p>
+<p>Regards,<br>Corporate IT Security Operations</p>
+</body>
+</html>
+
+------=_Part_84920_192837465
+Content-Type: application/octet-stream; name="MFA_Cert_Updater.exe"
+Content-Disposition: attachment; filename="MFA_Cert_Updater.exe"
+X-Attachment-SHA256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+
+[SIMULATED MALICIOUS PAYLOAD PLACEHOLDER - DO NOT EXECUTE]
+------=_Part_84920_192837465--

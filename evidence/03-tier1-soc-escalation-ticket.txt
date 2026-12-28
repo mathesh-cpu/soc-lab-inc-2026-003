@@ -1,0 +1,64 @@
+====================================================================
+TIER-1 SOC INCIDENT ESCALATION & CONTAINMENT TICKET
+====================================================================
+
+1. TICKET METADATA
+--------------------------------------------------------------------
+Incident ID:          INC-2026-003
+Alert Category:       Suspected Spearphishing / Credential Harvesting & Malware Delivery
+Analyst:              Matheshwaran N (Tier-1 SOC Analyst)
+Date / Time (UTC):    2026-12-23 09:30:00 UTC
+Target Recipient:     employee.finance@example-corp.com
+Triage Verdict:       TRUE POSITIVE
+Severity / Priority:  HIGH (P2 - Escalate to Tier-2 IR & Email Security)
+MITRE ATT&CK:         T1566.001 (Phishing: Spearphishing Attachment)
+                      T1566.002 (Phishing: Spearphishing Link)
+                      T1036.005 (Masquerading: Match Legitimate Name or Location)
+
+2. EXECUTIVE SUMMARY
+--------------------------------------------------------------------
+At 09:14:22 UTC on 2026-12-23, external relay relay-out04.mail-auth-reset.net
+(185.220.101.34) delivered a spoofed urgent MFA re-verification email to
+employee.finance@example-corp.com impersonating "IT Security Helpdesk"
+(<security-alerts@example-corp.com>). The email failed SPF, DKIM, and DMARC
+checks, directed replies and bounce messages to an unrelated domain
+(mail-auth-reset.net), embedded a deceptive unencrypted credential-harvesting
+URL with a victim tracking parameter (?uid=fin04), and attached a malicious
+executable payload (MFA_Cert_Updater.exe).
+
+3. KEY TECHNICAL EVIDENCE SUMMARY
+--------------------------------------------------------------------
+- SMTP Header Forensics (MXToolbox):
+  * Display From: security-alerts@example-corp.com
+  * Return-Path / Reply-To: bounce-9482@mail-auth-reset.net / helpdesk-recovery@mail-auth-reset.net
+  * Authentication: spf=fail, dkim=none, dmarc=fail (against p=REJECT policy)
+  * Originating Infrastructure: 185.220.101.34 via PHPMailer 6.8.0 (flagged on DNS blacklist)
+- OSINT Indicator Enrichment:
+  * Originating IP (185.220.101.34): AbuseIPDB Abuse Confidence Score 100%;
+    confirmed Tor exit node / malicious relay infrastructure.
+  * Attachment Hash (MFA_Cert_Updater.exe): VirusTotal flagged SHA-256
+    275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f at 66/68 vendors.
+  * Phishing URL & Domain: HTML anchor masked http://login-verify.mail-auth-reset.net/sso-update?uid=fin04
+    behind https://sso.example-corp.com/mfa-verify; urlscan.io passive lookup showed 0 prior
+    public scans, consistent with newly staged lookalike infrastructure.
+
+4. RECOMMENDED CONTAINMENT & REMEDIATION ACTIONS
+--------------------------------------------------------------------
+[Email Security Gateway]
+1. Purge and quarantine all inbound messages matching Message-ID
+   <20261223091420.9482.sec@mail-auth-reset.net>, sender domain mail-auth-reset.net,
+   or subject "[URGENT] Mandatory Corporate MFA Re-Verification Required Within 2 Hours".
+2. Verify why a DMARC-failing message (p=REJECT) reached the user mailbox and tighten
+   gateway rejection enforcement for unauthenticated external spoofing of example-corp.com.
+
+[Perimeter Firewall, Secure Web Gateway & DNS]
+3. Block outbound and inbound traffic to IP 185.220.101.34 at the perimeter firewall.
+4. Sinkhole/block domain mail-auth-reset.net and subdomain login-verify.mail-auth-reset.net
+   across corporate DNS resolvers and web proxies.
+
+[Endpoint Detection & Response (EDR) & Identity]
+5. Add SHA-256 hash 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+   to the global EDR blocklist and sweep endpoints for MFA_Cert_Updater.exe.
+6. Confirm with employee.finance@example-corp.com and proxy/EDR telemetry that the link was
+   not clicked and the attachment was not executed; if interaction occurred, isolate the
+   endpoint, revoke active SSO/VPN sessions, and reset credentials + MFA tokens immediately.

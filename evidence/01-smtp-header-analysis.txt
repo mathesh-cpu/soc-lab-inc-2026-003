@@ -1,0 +1,39 @@
+====================================================================
+INC-2026-003: SMTP HEADER FORENSICS & AUTHENTICATION ANALYSIS
+====================================================================
+
+1. MESSAGE METADATA & SENDER SPOOFING
+--------------------------------------------------------------------
+Target Recipient:   employee.finance@example-corp.com
+Display From:       "IT Security Helpdesk" <security-alerts@example-corp.com>
+Return-Path:        <bounce-9482@mail-auth-reset.net>
+Reply-To:           "Helpdesk Recovery Team" <helpdesk-recovery@mail-auth-reset.net>
+Subject:            [URGENT] Mandatory Corporate MFA Re-Verification Required Within 2 Hours
+Date:               Wed, 23 Dec 2026 09:14:20 +0000
+Originating IP:     185.220.101.34 (relay-out04.mail-auth-reset.net)
+Message-ID:         <20261223091420.9482.sec@mail-auth-reset.net>
+Sending Client:     PHPMailer 6.8.0
+
+2. MXTOOLBOX RELAY & BLACKLIST TRACE (BOTTOM-TO-TOP)
+--------------------------------------------------------------------
+Total Relay Delay:  3 seconds
+- Hop 1 (External): relay-out04.mail-auth-reset.net [185.220.101.34] -> mx1.example-corp.com
+                    Protocol: ESMTP | Time: 2026-12-23 09:14:22 UTC | Reputation: IS ON A BLACKLIST
+- Hop 2 (Internal): mx1.example-corp.com [10.10.5.12] -> mailstore.example-corp.com
+                    Protocol: ESMTP | Delay: 3s | Time: 2026-12-23 09:14:25 UTC | Reputation: Not blacklisted
+
+3. EMAIL AUTHENTICATION & ALIGNMENT VERDICT
+--------------------------------------------------------------------
+- SPF Authenticated:  FAIL (185.220.101.34 is not an authorized sender for example-corp.com)
+- SPF Alignment:      FAIL (smtp.mailfrom mail-auth-reset.net != header.from example-corp.com)
+- DKIM Authenticated: FAIL (dkim=none; No DKIM-Signature header found)
+- DKIM Alignment:     FAIL (No aligned DKIM-Signature present)
+- DMARC Compliant:    FAIL (dmarc=fail against p=REJECT policy; no live DMARC record found on lookup)
+
+4. EXTRACTED INDICATORS OF COMPROMISE (IOCs) FOR OSINT ENRICHMENT
+--------------------------------------------------------------------
+- Originating IP:   185.220.101.34 (Flagged on DNS blacklist in MXToolbox)
+- Sender Domain:    mail-auth-reset.net
+- Phishing URL:     http://login-verify.mail-auth-reset.net/sso-update?uid=fin04
+- Attachment Name:  MFA_Cert_Updater.exe
+- File SHA-256:     275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f

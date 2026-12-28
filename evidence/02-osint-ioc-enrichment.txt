@@ -1,0 +1,40 @@
+====================================================================
+INC-2026-003: OSINT THREAT INTELLIGENCE & IOC ENRICHMENT REPORT
+====================================================================
+
+1. ORIGINATING IP ENRICHMENT (ABUSEIPDB)
+--------------------------------------------------------------------
+Indicator:              185.220.101.34 (relay-out04.mail-auth-reset.net)
+OSINT Source:           AbuseIPDB (https://www.abuseipdb.com/)
+Abuse Confidence Score: 100%
+Infrastructure Type:    Tor Exit Node / Known Malicious Relay
+Verdict:                MALICIOUS - Confirmed blacklisted relay infrastructure;
+                        unauthorized to send corporate email for example-corp.com.
+
+2. ATTACHMENT HASH ENRICHMENT (VIRUSTOTAL)
+--------------------------------------------------------------------
+Attachment Filename:    MFA_Cert_Updater.exe
+SHA-256 Hash:           275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+OSINT Source:           VirusTotal File Hash Search
+Detection Ratio:        66/68 vendors
+Signature Family:       EICAR-Test-File / Malicious Executable Signature (Lab Safe)
+Verdict:                MALICIOUS - Confirmed executable payload signature;
+                        block hash across EDR and email security gateway.
+
+3. PHISHING DOMAIN & URL ENRICHMENT (URLSCAN.IO PASSIVE SEARCH)
+--------------------------------------------------------------------
+Display Link Text:      https://sso.example-corp.com/mfa-verify
+Actual HTML Target:     http://login-verify.mail-auth-reset.net/sso-update?uid=fin04
+Target Domain:          mail-auth-reset.net
+OSINT Source:           urlscan.io Passive Historical Search (domain:mail-auth-reset.net)
+Historical Sightings:   0 public scans (Newly staged / unindexed lookalike domain)
+Verdict:                SUSPICIOUS / HIGH RISK - Unencrypted HTTP credential-harvesting
+                        lure with victim tracking parameter (?uid=fin04).
+
+4. OVERALL TRIAGE CLASSIFICATION & MITRE ATT&CK MAPPING
+--------------------------------------------------------------------
+Incident Verdict:       TRUE POSITIVE - Targeted Spearphishing (Credential Harvesting & Malware)
+Severity:               HIGH
+MITRE ATT&CK:           - T1566.001 (Phishing: Spearphishing Attachment)
+                        - T1566.002 (Phishing: Spearphishing Link)
+                        - T1036.005 (Masquerading: Match Legitimate Name or Location)
